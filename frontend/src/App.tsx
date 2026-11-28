@@ -7,6 +7,7 @@ import SignUp from './pages/SignUp'
 import Login from './pages/Login'
 import Layout from './pages/Layout'
 import Profile from './pages/Profile'
+import Game from './pages/Game'
 
 function ProfileRoute() {
   const { username } = useParams<{ username: string }>()
@@ -14,6 +15,14 @@ function ProfileRoute() {
   if (!username) return <Navigate to="/" replace />
 
   return <Profile key={username} username={username} />
+}
+
+function GameRoute() {
+  const { game } = useParams<{ game: string}>()
+
+  if (!game) return <Navigate to="/" replace />
+
+  return <Game key={game} gameId={game} />
 }
 
 export default function App() {
@@ -38,6 +47,7 @@ export default function App() {
       <Route element={session ? <Layout /> : <Navigate to="/login" replace />}>
         <Route index element={<Home />} />
         <Route path="/users/:username?" element={<ProfileRoute />} />
+        <Route path="/games/:game?" element={<GameRoute />} />
       </Route>
       <Route
         path="/login"

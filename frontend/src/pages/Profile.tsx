@@ -5,7 +5,7 @@ import { ReviewCard } from "@/components/review-card";
 import { Card, CardContent } from "@/components/ui/card";
 
 
-export default function Profile({ username }: {username: string}) {
+export default function Profile({ username }: { username: string }) {
   const [user, setUser] = useState<User | null>(null)
   const [reviews, setReviews] = useState<Review[]>([])
   const [followingCount, setFollowingCount] = useState<number>(0)

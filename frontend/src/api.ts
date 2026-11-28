@@ -1,5 +1,5 @@
 import { supabase } from "./supabase"
-import type { Game, Profile, Review, User } from "./types"
+import type { Game, GamePage, Profile, Review, User } from "./types"
 
 // Base URL of the backend. Set VITE_API_URL in .env (local) or in Vercel settings (deployed).
 export const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
@@ -49,4 +49,9 @@ export async function getProfile(username: string): Promise<Profile> {
 export async function getSearch(query: string): Promise<Game[]> {
   const { results } = await request<{ results: Game[] }>(`/api/games/search/${query}`)
   return results
+}
+
+export async function getGame(gameId: string): Promise<GamePage> {
+  const { game, reviews } = await request<{ game: Game, reviews: Review[]}>(`/api/games/${gameId}`)
+  return { game, reviews }
 }

@@ -7,11 +7,7 @@ import { Input } from './ui/input'
 import { getSearch } from '@/api'
 import type { Game } from '@/types'
 
-type HeaderProps = {
-  onSearch?: (query: string) => void
-}
-
-export default function Header({ onSearch }: HeaderProps) {
+export default function Header() {
   const [query, setQuery] = useState('')
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -61,10 +57,6 @@ export default function Header({ onSearch }: HeaderProps) {
         <form
           role="search"
           className="relative order-last w-full sm:order-none sm:mx-auto sm:max-w-md sm:flex-1"
-          onSubmit={(event) => {
-            event.preventDefault()
-            onSearch?.(query)
-          }}
         >
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
@@ -86,17 +78,18 @@ export default function Header({ onSearch }: HeaderProps) {
               className="absolute inset-x-0 top-full z-50 mt-1 max-h-80 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-lg">
               {results.map((game, index) => (
                 <li key={game.id ?? index}>
-                  <button
-                    type="button"
-                    className="w-full rounded-sm px-3 py-2 text-left hover:bg-accent focus-visible:bg-accent"
-                    onClick={() => {
-                      setQuery(game.name ?? '')
-                      setSearchOpen(false)
-                      onSearch?.(game.name ?? '')
-                    }}
-                  >
-                    {game.name ?? 'Untitled Game'}
-                  </button>
+                  <Link to={`/games/${encodeURIComponent(game.id!)}`} className="flex min-w-0 items-center gap-3">
+                    <button
+                      type="button"
+                      className="w-full rounded-sm px-3 py-2 text-left hover:bg-accent focus-visible:bg-accent"
+                      onClick={() => {
+                        setQuery(game.name ?? '')
+                        setSearchOpen(false)
+                      }}
+                    >
+                      {game.name ?? 'Untitled Game'}
+                    </button>
+                  </Link>
                 </li>
               ))}
             </ul>
