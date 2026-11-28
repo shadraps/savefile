@@ -2,6 +2,7 @@ import { Star } from 'lucide-react'
 import { UserInitials } from '@/components/following-card'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import type { Review, User } from '@/types'
+import { Link } from 'react-router'
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 
@@ -13,14 +14,16 @@ export function ReviewCard({ review, author }: { review: Review; author: User })
     <article aria-label={`${authorName}'s review of ${gameTitle}`}>
       <Card>
         <CardHeader className="flex flex-row items-center gap-3">
-          <UserInitials user={author} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{authorName}</p>
-            {author && <p className="truncate text-xs text-muted-foreground">@{author.username}</p>}
-          </div>
-          <time dateTime={review.created_at} className="shrink-0 text-xs text-muted-foreground">
-            {dateFormatter.format(new Date(review.created_at))}
-          </time>
+          <Link to={`/users/${encodeURIComponent(author.username)}`} className="flex min-w-0 flex-1 items-center gap-3">
+            <UserInitials user={author} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium">{authorName}</p>
+              {author && <p className="truncate text-xs text-muted-foreground">@{author.username}</p>}
+            </div>
+            <time dateTime={review.created_at} className="shrink-0 text-xs text-muted-foreground">
+              {dateFormatter.format(new Date(review.created_at))}
+            </time>
+          </Link>
         </CardHeader>
         <CardContent className="gap-3">
           <div className="flex items-start justify-between gap-4">
