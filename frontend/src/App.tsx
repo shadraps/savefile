@@ -9,12 +9,12 @@ import Layout from './pages/Layout'
 import Profile from './pages/Profile'
 import Game from './pages/Game'
 
-function ProfileRoute() {
+function ProfileRoute({ currentUsername }: { currentUsername?: string }) {
   const { username } = useParams<{ username: string }>()
 
   if (!username) return <Navigate to="/" replace />
 
-  return <Profile key={username} username={username} />
+  return <Profile key={username} username={username} currentUsername={currentUsername} />
 }
 
 function GameRoute() {
@@ -46,7 +46,7 @@ export default function App() {
     <Routes>
       <Route element={session ? <Layout user={session.user} /> : <Navigate to="/login" replace />}>
         <Route index element={<Home />} />
-        <Route path="/users/:username?" element={<ProfileRoute />} />
+        <Route path="/users/:username?" element={<ProfileRoute currentUsername={session?.user.user_metadata.username} />} />
         <Route path="/games/:gameId/:slug?" element={<GameRoute />} />
       </Route>
       <Route

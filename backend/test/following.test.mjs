@@ -16,7 +16,7 @@ mock.module('../src/supabase.ts', {
       assert.ok(results.length, `Unexpected query to ${table}`)
       return Promise.resolve(results.shift()).then(resolve, reject)
     } }
-    for (const method of ['select', 'eq', 'in', 'order', 'maybeSingle']) {
+    for (const method of ['select', 'eq', 'in', 'order', 'maybeSingle', 'delete']) {
       builder[method] = (...args) => { query.calls.push([method, ...args]); return builder }
     }
     return builder
@@ -24,6 +24,7 @@ mock.module('../src/supabase.ts', {
 })
 const { default: router } = await import('../src/routes/following.ts')
 const app = express()
+app.use(express.json())
 app.use((_req, res, next) => {
   if (authenticated) res.locals.user = { user_metadata: { username: 'viewer' } }
   next()
@@ -42,10 +43,39 @@ const ok = (data) => ({ data, error: null })
 const authorRow = { id: 7, username: 'alex', display_name: 'Alex', created_at: '2026-01-01T00:00:00Z' }
 const author = authorRow
 function seed(...responses) { authenticated = true; queries = []; results = responses }
-async function request(path = '') {
-  const response = await fetch(`${baseUrl}${path}`)
+async function request(path = '', options) {
+  const response = await fetch(`${baseUrl}${path}`, options)
   return { status: response.status, body: await response.json() }
 }
+
+const deleteOptions = {
+  method: 'DELETE',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ followingId: '7' }),
+}
+
+test('unfollows only the requested user for the authenticated viewer', async () => {
+  seed(ok({ id: 42 }), ok(null))
+  assert.equal((await request('', deleteOptions)).status, 200)
+  assert.deepEqual(queries[1], {
+    table: 'follows',
+    calls: [['delete'], ['eq', 'follower_id', 42], ['eq', 'following_id', '7']],
+  })
+})
+
+test('rejects unauthenticated unfollows without querying', async () => {
+  seed()
+  authenticated = false
+  assert.equal((await request('', deleteOptions)).status, 401)
+  assert.deepEqual(queries, [])
+})
+
+test('reports unfollow database failures', async () => {
+  seed(ok({ id: 42 }), { error: { message: 'Database unavailable' } })
+  assert.deepEqual(await request('', deleteOptions), {
+    status: 500, body: { error: 'Database unavailable' },
+  })
+})
 
 test('rejects unauthenticated requests before querying', async () => {
   seed()

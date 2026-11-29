@@ -1,7 +1,6 @@
 import type { User } from '@supabase/supabase-js'
 import { type Request, Router, type Response } from 'express'
 import { supabase } from '../supabase.ts'
-import { requireAuth } from '../index.ts'
 
 const router = Router()
 
@@ -86,12 +85,10 @@ router.get('/reviews', async (_req, res) => {
 router.post('/', async(req: Request, res: Response) =>{
   const { followingId } = req.body
 
-  const username = res.locals.user.user_metadata.username
-
   const { data, error } = await supabase
     .from('users')
     .select('id')
-    .eq('username', username)
+    .eq('username', res.locals.user.user_metadata.username)
     .maybeSingle()
 
   if (error) return res.status(500).json({ error: error.message })
@@ -101,11 +98,34 @@ router.post('/', async(req: Request, res: Response) =>{
   await supabase
     .from('follows')
     .insert({ follower_id: followerId, following_id: followingId })
-    .then(({ data, error }) => {
+    .then(({ error }) => {
       if (error) return res.status(500).json({ error: error.message })
 
-      return res.status(201).json({ follow: data })
+      return res.status(201).json({ message: 'Followed successfully' })
     })
+})
+
+router.delete('/', async (req: Request, res: Response) => {
+  const { followingId } = req.body
+
+  const { data: profile, error: profileError } = await supabase
+    .from('users')
+    .select('id')
+    .eq('username', res.locals.user.user_metadata.username)
+    .maybeSingle()
+
+  if (profileError) return res.status(500).json({ error: profileError.message })
+  if (!profile) return res.status(404).json({ error: 'User not found' })
+
+  const { error } = await supabase
+    .from('follows')
+    .delete()
+    .eq('follower_id', profile.id)
+    .eq('following_id', followingId)
+
+  if (error) return res.status(500).json({ error: error.message })
+
+  return res.json({ message: 'Unfollowed successfully' })
 })
 
 export default router

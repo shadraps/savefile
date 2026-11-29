@@ -70,11 +70,16 @@ export async function postReview(authorDisplayName: string, authorUsername: stri
   return data.review
 }
 
-export async function follow(followingId: string) {
-  const data = await request<{ follow: Follow }>('/api/following', {
+export async function follow(followingId: string): Promise<void> {
+  await request<{ follow: Follow }>('/api/following', {
     method: 'POST',
     body: JSON.stringify({ followingId: followingId })
   })
+}
 
-  return data.follow
+export async function unfollow(followingId: string): Promise<void> {
+  await request('/api/following', {
+    method: 'DELETE',
+    body: JSON.stringify({ followingId }),
+  })
 }
