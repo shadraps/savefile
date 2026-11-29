@@ -4,7 +4,6 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { supabase } from '@/supabase'
 
 type PostReviewProps = {
   onSubmit: (values: { review: string; score: number }) => Promise<void> | void

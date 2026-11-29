@@ -70,7 +70,7 @@ export default function Home() {
         {reviews.length > 0 ? (
           <ul className="space-y-4">
             {reviews.map((review) => (
-              <li key={review.review_id}><ReviewCard review={review} /></li>
+              <li key={review.id}><ReviewCard review={review} /></li>
             ))}
           </ul>
         ) : (

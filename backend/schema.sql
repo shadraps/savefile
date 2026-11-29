@@ -12,20 +12,19 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT NOT NULL UNIQUE,
   display_name TEXT NOT NULL, -- `display_name` is not unique to allow for common names.
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (id, display_name, username) -- Allow reviews to reference the author's identity and names together.
+  UNIQUE (display_name, username) -- Allow reviews to reference the author's names together.
 );
 
 CREATE TABLE IF NOT EXISTS reviews (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  user_id BIGINT NOT NULL,
   author_display_name TEXT NOT NULL,
   author_username TEXT NOT NULL,
   game_name TEXT NOT NULL,
   score SMALLINT NOT NULL,
   review TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  FOREIGN KEY (user_id, author_display_name, author_username)
-    REFERENCES users (id, display_name, username)
+  FOREIGN KEY (author_display_name, author_username)
+    REFERENCES users (display_name, username)
     ON UPDATE CASCADE ON DELETE CASCADE
 );
 
@@ -45,8 +44,8 @@ CREATE TABLE IF NOT EXISTS follows (
 );
 
 -- Support user feeds and user counts.
-CREATE INDEX IF NOT EXISTS reviews_user_created_at_idx
-  ON reviews (user_id, created_at DESC, id DESC);
+CREATE INDEX IF NOT EXISTS reviews_author_username_created_at_idx
+  ON reviews (author_username, created_at DESC, id DESC);
 -- Support a game's reviews, newest first, and review counts.
 CREATE INDEX IF NOT EXISTS reviews_game_name_created_at_idx
   ON reviews (game_name, created_at DESC, id DESC);

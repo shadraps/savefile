@@ -6,12 +6,16 @@ const router = Router()
 
 async function getFollowingUsers(res: Response) {
   const user: User = res.locals.user
+  if (!user) {
+    res.status(401).json({ error: 'Login required.' })
+    return null
+  }
 
   const username: string = user.user_metadata.username
 
   const { data: profile, error: profileError } = await supabase
     .from('users')
-    .select('user_id')
+    .select('id')
     .eq('username', username)
     .maybeSingle()
 
@@ -20,10 +24,15 @@ async function getFollowingUsers(res: Response) {
     return null
   }
 
+  if (!profile) {
+    res.status(404).json({ error: 'User not found' })
+    return null
+  }
+
   const { data: follows, error: followsError } = await supabase
     .from('follows')
     .select('following_id')
-    .eq('follower_id', profile!.user_id)
+    .eq('follower_id', profile.id)
 
   if (followsError) {
     res.status(500).json({ error: followsError.message })
@@ -35,7 +44,7 @@ async function getFollowingUsers(res: Response) {
   const { data: users, error: usersError } = await supabase
     .from('users')
     .select('*')
-    .in('user_id', follows.map((follow) => follow.following_id))
+    .in('id', follows.map((follow) => follow.following_id))
     .order('display_name', { ascending: true })
     .order('username', { ascending: true })
 
@@ -64,9 +73,9 @@ router.get('/reviews', async (_req, res) => {
   const { data: reviews, error } = await supabase
     .from('reviews')
     .select('*')
-    .in('user_id', following.map((user) => user.user_id))
+    .in('author_username', following.map((user) => user.username))
     .order('created_at', { ascending: false })
-    .order('review_id', { ascending: false })
+    .order('id', { ascending: false })
 
   if (error) return res.status(500).json({ error: error.message })
 

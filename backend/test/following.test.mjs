@@ -39,7 +39,7 @@ before(async () => {
 after(() => new Promise((resolve) => server.close(resolve)))
 
 const ok = (data) => ({ data, error: null })
-const authorRow = { user_id: 7, username: 'alex', display_name: 'Alex', created_at: '2026-01-01T00:00:00Z' }
+const authorRow = { id: 7, username: 'alex', display_name: 'Alex', created_at: '2026-01-01T00:00:00Z' }
 const author = authorRow
 function seed(...responses) { authenticated = true; queries = []; results = responses }
 async function request(path = '') {
@@ -60,24 +60,24 @@ test('returns 404 for a missing application profile', async () => {
 })
 for (const path of ['', '/reviews']) {
   test(`returns an empty ${path || 'following'} list without querying an empty ID set`, async () => {
-    seed(ok({ user_id: 42 }), ok([]))
+    seed(ok({ id: 42 }), ok([]))
     assert.deepEqual(await request(path), { status: 200, body: path ? { reviews: [] } : { following: [] } })
     assert.equal(queries.length, 2)
   })
 }
 test('resolves the viewer ID and returns complete followed records unchanged', async () => {
-  seed(ok({ user_id: 42 }), ok([{ following_id: 7 }]), ok([authorRow]))
+  seed(ok({ id: 42 }), ok([{ following_id: 7 }]), ok([authorRow]))
   assert.deepEqual(await request(), { status: 200, body: { following: [author] } })
-  assert.deepEqual(queries[0].calls, [['select', 'user_id'], ['eq', 'username', 'viewer'], ['maybeSingle']])
+  assert.deepEqual(queries[0].calls, [['select', 'id'], ['eq', 'username', 'viewer'], ['maybeSingle']])
   assert.deepEqual(queries[1], { table: 'follows', calls: [['select', 'following_id'], ['eq', 'follower_id', 42]] })
   assert.deepEqual(queries[2].calls[0], ['select', '*'])
   assert.deepEqual(queries[2].calls.slice(1), [
-    ['in', 'user_id', [7]], ['order', 'display_name', { ascending: true }], ['order', 'username', { ascending: true }],
+    ['in', 'id', [7]], ['order', 'display_name', { ascending: true }], ['order', 'username', { ascending: true }],
   ])
 })
-test('restricts reviews to followed IDs, orders newest first, and returns complete review records', async () => {
-  const row = { review_id: 3, user_id: 7, game_name: 'Portal 2', score: 9, review: 'Great puzzles.', created_at: '2026-11-25T18:00:00Z' }
-  seed(ok({ user_id: 42 }), ok([{ following_id: 7 }]), ok([authorRow]), ok([row]))
+test('restricts reviews to followed usernames, orders newest first, and returns complete review records', async () => {
+  const row = { id: 3, author_username: 'alex', author_display_name: 'Alex', game_name: 'Portal 2', score: 9, review: 'Great puzzles.', created_at: '2026-11-25T18:00:00Z' }
+  seed(ok({ id: 42 }), ok([{ following_id: 7 }]), ok([authorRow]), ok([row]))
   assert.deepEqual(await request('/reviews'), {
     status: 200,
     body: { reviews: [row] },
@@ -85,12 +85,12 @@ test('restricts reviews to followed IDs, orders newest first, and returns comple
   assert.equal(queries[3].table, 'reviews')
   assert.deepEqual(queries[3].calls[0], ['select', '*'])
   assert.deepEqual(queries[3].calls.slice(1), [
-    ['in', 'user_id', [7]], ['order', 'created_at', { ascending: false }], ['order', 'review_id', { ascending: false }],
+    ['in', 'author_username', ['alex']], ['order', 'created_at', { ascending: false }], ['order', 'id', { ascending: false }],
   ])
 })
 for (let stage = 0; stage < 4; stage++) {
   test(`returns database errors from query stage ${stage + 1}`, async () => {
-    const responses = [ok({ user_id: 42 }), ok([{ following_id: 7 }]), ok([authorRow])].slice(0, stage)
+    const responses = [ok({ id: 42 }), ok([{ following_id: 7 }]), ok([authorRow])].slice(0, stage)
     seed(...responses, { data: null, error: { message: 'Database unavailable' } })
     assert.deepEqual(await request('/reviews'), { status: 500, body: { error: 'Database unavailable' } })
     assert.equal(queries.length, stage + 1)
@@ -99,11 +99,11 @@ for (let stage = 0; stage < 4; stage++) {
 
 test('preserves additional database attributes on users and reviews', async () => {
   const fullAuthor = { ...authorRow, bio: 'Puzzle fan' }
-  seed(ok({ user_id: 42 }), ok([{ following_id: 7 }]), ok([fullAuthor]))
+  seed(ok({ id: 42 }), ok([{ following_id: 7 }]), ok([fullAuthor]))
   assert.deepEqual(await request(), { status: 200, body: { following: [fullAuthor] } })
 
-  const fullReview = { review_id: 3, user_id: 7, game_name: 'Portal 2', score: 9, review: 'Great puzzles.', created_at: '2026-11-25T18:00:00Z', contains_spoilers: false }
-  seed(ok({ user_id: 42 }), ok([{ following_id: 7 }]), ok([fullAuthor]), ok([fullReview]))
+  const fullReview = { id: 3, author_username: 'alex', author_display_name: 'Alex', game_name: 'Portal 2', score: 9, review: 'Great puzzles.', created_at: '2026-11-25T18:00:00Z', contains_spoilers: false }
+  seed(ok({ id: 42 }), ok([{ following_id: 7 }]), ok([fullAuthor]), ok([fullReview]))
   assert.deepEqual(await request('/reviews'), {
     status: 200, body: { reviews: [fullReview] },
   })

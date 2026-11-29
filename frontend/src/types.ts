@@ -1,13 +1,12 @@
 export type User = {
-  user_id: number
+  id: number
   username: string
   display_name: string
   created_at: string
 }
 
 export type Review = {
-  review_id: number
-  user_id: number
+  id: number
   author_display_name: string
   author_username: string
   game_name: string

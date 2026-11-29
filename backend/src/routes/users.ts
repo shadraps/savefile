@@ -34,17 +34,17 @@ router.get('/:username', async (req: Request, res: Response) => {
     supabase
       .from('reviews')
       .select('*')
-      .eq('user_id', user.user_id)
+      .eq('author_username', user.username)
       .order('created_at', { ascending: false })
-      .order('review_id', { ascending: false }),
+      .order('id', { ascending: false }),
     supabase
       .from('follows')
       .select('*', { count: 'exact', head: true })
-      .eq('follower_id', user.user_id),
+      .eq('follower_id', user.id),
     supabase
       .from('follows')
       .select('*', { count: 'exact', head: true })
-      .eq('following_id', user.user_id),
+      .eq('following_id', user.id),
   ])
 
   const error = reviewsResult.error ?? followingResult.error ?? followersResult.error

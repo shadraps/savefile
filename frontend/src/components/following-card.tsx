@@ -43,7 +43,7 @@ export function FollowingCard({ users }: { users: User[] }) {
           {visibleUsers.length > 0 ? (
             <ul className="max-h-72 divide-y overflow-y-auto md:max-h-[60svh]">
               {visibleUsers.map((user) => (
-                <li key={user.user_id} className="py-3 first:pt-0 last:pb-0">
+                <li key={user.id} className="py-3 first:pt-0 last:pb-0">
                   <Link to={`/users/${encodeURIComponent(user.username)}`} className="flex min-w-0 items-center gap-3">
                     <UserInitials user={user} />
                     <div className="min-w-0">

@@ -24,7 +24,7 @@ router.get('/:gameId', async (req: Request, res: Response) => {
     .select('*')
     .eq('game_name', gameResponseJSON.name)
     .order('created_at', { ascending: false })
-    .order('review_id', {ascending: false})
+    .order('id', {ascending: false})
 
     return res.json({
       game: gameResponseJSON,
@@ -57,13 +57,11 @@ router.get('/search/:search', async (req: Request, res: Response) => {
 })
 
 router.post('/', requireAuth, async (req: Request, res: Response) => {
-  const user = res.locals.user
-  const { user_id, author_display_name, author_username, game_name, score, review } = req.body
+  const { author_display_name, author_username, game_name, score, review } = req.body
   
   await supabase
     .from('reviews')
     .insert({
-      user_id: user_id,
       author_display_name: author_display_name,
       author_username: author_username,
       game_name: game_name,

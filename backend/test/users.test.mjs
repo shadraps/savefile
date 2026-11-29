@@ -33,8 +33,8 @@ before(async () => {
 })
 after(() => new Promise((resolve) => server.close(resolve)))
 
-const user = { user_id: 7, username: 'alex', display_name: 'Alex' }
-const review = { review_id: 3, user_id: 7, game_name: 'Portal 2', score: 9, review: 'Great puzzles.' }
+const user = { id: 7, username: 'alex', display_name: 'Alex' }
+const review = { id: 3, author_username: 'alex', author_display_name: 'Alex', game_name: 'Portal 2', score: 9, review: 'Great puzzles.' }
 const ok = (data, count = null) => ({ data, count, error: null })
 function seed(...responses) { queries = []; results = responses }
 async function request() {
@@ -50,8 +50,8 @@ test('uses the URL username without a GET body and returns the profile, reviews,
   assert.deepEqual(queries, [
     { table: 'users', calls: [['select', '*'], ['eq', 'username', 'alex'], ['maybeSingle']] },
     { table: 'reviews', calls: [
-      ['select', '*'], ['eq', 'user_id', 7],
-      ['order', 'created_at', { ascending: false }], ['order', 'review_id', { ascending: false }],
+      ['select', '*'], ['eq', 'author_username', 'alex'],
+      ['order', 'created_at', { ascending: false }], ['order', 'id', { ascending: false }],
     ] },
     { table: 'follows', calls: [['select', '*', { count: 'exact', head: true }], ['eq', 'follower_id', 7]] },
     { table: 'follows', calls: [['select', '*', { count: 'exact', head: true }], ['eq', 'following_id', 7]] },
