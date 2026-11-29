@@ -47,6 +47,7 @@ export default function Header() {
   return (
     <header className="border-b bg-background">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        {/* Shows the title of the website and redirects the user back to the home page. */}
         <Link to="/" className="flex items-center gap-2 rounded-md font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-ring">
           <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Gamepad2 className="size-5" aria-hidden="true" />
@@ -54,6 +55,7 @@ export default function Header() {
           SaveFile
         </Link>
 
+        {/* This is the seach bar to search RAWG's database of games. */}
         <form
           role="search"
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false) }}
