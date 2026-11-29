@@ -4,12 +4,11 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { postReview } from '@/api'
+import { supabase } from '@/supabase'
+import type { Review } from '@/types'
 
-type PostReviewProps = {
-  onSubmit: (values: { review: string; score: number }) => Promise<void> | void
-}
-
-export default function PostReview({ onSubmit }: PostReviewProps) {
+export default function PostReview({ gameName, onPosted }: { gameName: string; onPosted: (review: Review) => void }) {
   const id = useId()
   const submitting = useRef(false)
   const [pending, setPending] = useState(false)
@@ -46,7 +45,17 @@ export default function PostReview({ onSubmit }: PostReviewProps) {
     setPending(true)
 
     try {
-      await onSubmit({ review, score })
+      const { data: { user }, error: authError } = await supabase.auth.getUser()
+
+      if (authError) throw authError
+      if (!user) throw new Error('Log in to post a review.')
+
+      const username = user.user_metadata.username
+      const displayName = user.user_metadata.display_name
+
+      const createdReview = await postReview(displayName, username, gameName, score, review)
+      onPosted(createdReview)
+      
       form.reset()
       setPosted(true)
     } catch (error: unknown) {

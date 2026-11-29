@@ -55,3 +55,17 @@ export async function getGame(gameId: string): Promise<GamePage> {
   const { game, reviews } = await request<{ game: Game, reviews: Review[]}>(`/api/games/${gameId}`)
   return { game, reviews }
 }
+
+export async function postReview(authorDisplayName: string, authorUsername: string, gameName: string, score: number, review: string): Promise<Review> {
+  const data = await request<{ review: Review }>('/api/games', {
+    method: 'POST',
+    body: JSON.stringify({
+      author_display_name: authorDisplayName,
+      author_username: authorUsername,
+      game_name: gameName,
+      score: score,
+      review: review,
+    }),
+  })
+  return data.review
+}

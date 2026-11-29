@@ -1,6 +1,7 @@
 import { getGame } from '@/api'
 import { Card, CardContent } from '@/components/ui/card'
 import { ReviewCard } from '@/components/review-card'
+import PostReview from '@/components/post-review'
 import type { Game, GamePage, Review } from '@/types'
 import { useEffect, useState } from 'react'
 
@@ -82,6 +83,13 @@ export default function Game({ gameId } : { gameId: string }) {
 
       <section aria-labelledby="reviews-title" className="min-w-0 space-y-5">
         <h2 id="reviews-title" className="text-2xl font-semibold tracking-tight">Reviews</h2>
+
+        {game.name && (
+          <PostReview
+            gameName={game.name}
+            onPosted={(review) => setReviews((current) => [review, ...current])}
+          />
+        )}
 
         {reviews.length > 0 ? (
           <ul className="space-y-4">
