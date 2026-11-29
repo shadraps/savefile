@@ -56,6 +56,7 @@ export default function Header() {
 
         <form
           role="search"
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false) }}
           className="relative order-last w-full sm:order-none sm:mx-auto sm:max-w-md sm:flex-1"
         >
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -68,7 +69,6 @@ export default function Header() {
             onChange={(event) => setQuery(event.target.value)}
             className="pl-9"
             onFocus={() => setSearchOpen(true)}
-            onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false) }}
             onKeyDown={(event) => { if (event.key === 'Escape') setSearchOpen(false) }}
           />
 
@@ -78,17 +78,15 @@ export default function Header() {
               className="absolute inset-x-0 top-full z-50 mt-1 max-h-80 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-lg">
               {results.map((game, index) => (
                 <li key={game.id ?? index}>
-                  <Link to={`/games/${encodeURIComponent(game.id!)}`} className="flex min-w-0 items-center gap-3">
-                    <button
-                      type="button"
-                      className="w-full rounded-sm px-3 py-2 text-left hover:bg-accent focus-visible:bg-accent"
-                      onClick={() => {
-                        setQuery(game.name ?? '')
-                        setSearchOpen(false)
-                      }}
-                    >
-                      {game.name ?? 'Untitled Game'}
-                    </button>
+                  <Link
+                    to={`/games/${game.id}/${encodeURIComponent(game.slug!)}`}
+                    className="block w-full rounded-sm px-3 py-2 text-left hover:bg-accent focus-visible:bg-accent"
+                    onClick={() => {
+                      setQuery(game.name ?? '')
+                      setSearchOpen(false)
+                    }}
+                  >
+                    {game.name ?? 'Untitled Game'}
                   </Link>
                 </li>
               ))}

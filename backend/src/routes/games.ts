@@ -4,28 +4,35 @@ import { supabase } from '../supabase.ts'
 
 const router = Router()
 
-router.get("/:game", async (req: Request, res: Response) => {
-  const game = String(req.params.game)
+router.get("/:gameId", async (req: Request, res: Response) => {
+  const gameId: string = String(req.params.gameId)
 
   if (!RAWG_API_KEY) return res.status(500).json({ error: "RAWG_API_KEY is missing from the backend environment" })
 
-  const url = new URL(`${RAWG_BASE_URL}/${encodeURIComponent(game)}`)
+  const url = new URL(`${RAWG_BASE_URL}/${encodeURIComponent(gameId)}`)
   url.searchParams.set('key', RAWG_API_KEY)
 
   try {
-    const response = await fetch(url)
+    const gameResponse = await fetch(url)
 
-    if (!response.ok) return res.status(response.status).json({ error: `Failed to fetch game data: ${response.status}${response.statusText ? ` ${response.statusText}` : ''}` })
+    if (!gameResponse.ok) return res.status(gameResponse.status).json({ error: `Failed to fetch game data: ${gameResponse.status}${gameResponse.statusText ? ` ${gameResponse.statusText}` : ''}` })
+    
+    const gameResponseJSON = await gameResponse.json()
+    
+    const reviews = await supabase
+    .from('reviews')
+    .select('*')
+    .eq('game_name', gameResponseJSON.name)
+    .order('created_at', { ascending: false })
+    .order('review_id', {ascending: false})
 
-    return res.json(await response.json())
+    return res.json({
+      game: gameResponseJSON,
+      reviews: reviews.data ?? [],
+    })
   } catch (error: unknown) {
     return res.status(502).json({ error: "Could not reach RAWG" })
   }
-
-  const reviews = await supabase
-    .from('reviews')
-    .select('*')
-    .eq()
 })
 
 router.get("/search/:search", async (req: Request, res: Response) => {

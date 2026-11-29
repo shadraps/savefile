@@ -18,11 +18,11 @@ function ProfileRoute() {
 }
 
 function GameRoute() {
-  const { game } = useParams<{ game: string}>()
+  const { gameId } = useParams<{ gameId: string}>()
 
-  if (!game) return <Navigate to="/" replace />
+  if (!gameId) return <Navigate to="/" replace />
 
-  return <Game key={game} gameId={game} />
+  return <Game key={gameId} gameId={gameId} />
 }
 
 export default function App() {
@@ -47,7 +47,7 @@ export default function App() {
       <Route element={session ? <Layout /> : <Navigate to="/login" replace />}>
         <Route index element={<Home />} />
         <Route path="/users/:username?" element={<ProfileRoute />} />
-        <Route path="/games/:game?" element={<GameRoute />} />
+        <Route path="/games/:gameId/:slug?" element={<GameRoute />} />
       </Route>
       <Route
         path="/login"
