@@ -1,6 +1,7 @@
 import type { User } from '@supabase/supabase-js'
-import { Router, type Response } from 'express'
+import { type Request, Router, type Response } from 'express'
 import { supabase } from '../supabase.ts'
+import { requireAuth } from '../index.ts'
 
 const router = Router()
 
@@ -80,6 +81,31 @@ router.get('/reviews', async (_req, res) => {
   if (error) return res.status(500).json({ error: error.message })
 
   return res.json({ reviews: reviews ?? [] })
+})
+
+router.post('/', async(req: Request, res: Response) =>{
+  const { followingId } = req.body
+
+  const username = res.locals.user.user_metadata.username
+
+  const { data, error } = await supabase
+    .from('users')
+    .select('id')
+    .eq('username', username)
+    .maybeSingle()
+
+  if (error) return res.status(500).json({ error: error.message })
+
+  const followerId = data?.id
+
+  await supabase
+    .from('follows')
+    .insert({ follower_id: followerId, following_id: followingId })
+    .then(({ data, error }) => {
+      if (error) return res.status(500).json({ error: error.message })
+
+      return res.status(201).json({ follow: data })
+    })
 })
 
 export default router

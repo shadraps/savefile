@@ -1,5 +1,5 @@
 import { supabase } from "./supabase"
-import type { Game, GamePage, Profile, Review, User } from "./types"
+import type { Follow, Game, GamePage, Profile, Review, User } from "./types"
 
 // Base URL of the backend. Set VITE_API_URL in .env (local) or in Vercel settings (deployed).
 export const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
@@ -68,4 +68,13 @@ export async function postReview(authorDisplayName: string, authorUsername: stri
     }),
   })
   return data.review
+}
+
+export async function follow(followingId: string) {
+  const data = await request<{ follow: Follow }>('/api/following', {
+    method: 'POST',
+    body: JSON.stringify({ followingId: followingId })
+  })
+
+  return data.follow
 }
