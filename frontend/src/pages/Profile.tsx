@@ -40,9 +40,7 @@ export default function Profile({ username }: { username: string }) {
       })
 
     // Cleanup function.
-    return () => {
-      ignore = true
-    }
+    return () => { ignore = true }
   }, [username])
 
   if (loading) return <p role="status">Loading profile…</p>

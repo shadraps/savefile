@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Gamepad2, LogOut, Search } from 'lucide-react'
+import { Gamepad2, LogOut, Search, UserRound } from 'lucide-react'
 import { Link } from 'react-router'
 import { supabase } from '../supabase'
-import { Button } from './ui/button'
+import { Button, buttonVariants } from './ui/button'
 import { Input } from './ui/input'
 import { getSearch } from '@/api'
 import type { Game } from '@/types'
 
-export default function Header() {
+export default function Header({ username }: { username: string }) {
   const [query, setQuery] = useState('')
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -77,7 +77,8 @@ export default function Header() {
           {searchOpen && query.trim() && results.length > 0 && (
             <ul
               aria-label="Game search results"
-              className="absolute inset-x-0 top-full z-50 mt-1 max-h-80 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-lg">
+              className="absolute inset-x-0 top-full z-50 mt-1 max-h-80 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-lg"
+            >
               {results.map((game, index) => (
                 <li key={game.id ?? index}>
                   <Link
@@ -96,10 +97,22 @@ export default function Header() {
           )}
         </form>
 
-        <Button variant="ghost" size="sm" onClick={signOut} disabled={signingOut}>
-          <LogOut aria-hidden="true" />
-          {signingOut ? 'Signing out…' : 'Sign out'}
-        </Button>
+        <div className="flex items-center gap-2">
+          {/* Signs the user out. */}
+          <Button variant="ghost" size="sm" onClick={signOut} disabled={signingOut}>
+            <LogOut aria-hidden="true" />
+            {signingOut ? 'Signing out…' : 'Sign out'}
+          </Button>
+
+          {/* Takes the current user to their profile. */}
+          <Link
+            to={`/users/${encodeURIComponent(username)}`}
+            aria-label="View your profile"
+            className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+          >
+            <UserRound aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       {error && <p role="alert" className="px-4 pb-3 text-center text-sm text-destructive">{error}</p>}

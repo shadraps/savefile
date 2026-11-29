@@ -44,7 +44,7 @@ export default function App() {
 
   return (
     <Routes>
-      <Route element={session ? <Layout /> : <Navigate to="/login" replace />}>
+      <Route element={session ? <Layout user={session.user} /> : <Navigate to="/login" replace />}>
         <Route index element={<Home />} />
         <Route path="/users/:username?" element={<ProfileRoute />} />
         <Route path="/games/:gameId/:slug?" element={<GameRoute />} />
