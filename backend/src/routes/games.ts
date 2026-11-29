@@ -1,10 +1,10 @@
 import { Router, type Request, type Response } from 'express'
-import { RAWG_BASE_URL, RAWG_API_KEY } from '../index.ts'
+import { RAWG_BASE_URL, RAWG_API_KEY, requireAuth } from '../index.ts'
 import { supabase } from '../supabase.ts'
 
 const router = Router()
 
-router.get("/:gameId", async (req: Request, res: Response) => {
+router.get('/:gameId', async (req: Request, res: Response) => {
   const gameId: string = String(req.params.gameId)
 
   if (!RAWG_API_KEY) return res.status(500).json({ error: "RAWG_API_KEY is missing from the backend environment" })
@@ -35,7 +35,7 @@ router.get("/:gameId", async (req: Request, res: Response) => {
   }
 })
 
-router.get("/search/:search", async (req: Request, res: Response) => {
+router.get('/search/:search', async (req: Request, res: Response) => {
   const search: string = String(req.params.search)
 
   if (!RAWG_API_KEY) return res.status(500).json({ error: "RAWG_API_KEY is missing from the backend environment" })
@@ -56,4 +56,25 @@ router.get("/search/:search", async (req: Request, res: Response) => {
     }
 })
 
-export default router;
+router.post('/', requireAuth, async (req: Request, res: Response) => {
+  const user = res.locals.user
+  const { user_id, author_display_name, author_username, game_name, score, review } = req.body
+  
+  await supabase
+    .from('reviews')
+    .insert({
+      user_id: user_id,
+      author_display_name: author_display_name,
+      author_username: author_username,
+      game_name: game_name,
+      score: score,
+      review: review
+    })
+    .then(({ error }) => {
+      if (error) return res.status(500).json({ error: error.message })
+
+      return res.status(201).json({ message: 'Review created successfully' })
+    })
+})
+
+export default router

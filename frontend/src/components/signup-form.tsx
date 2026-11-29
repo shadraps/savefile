@@ -16,7 +16,7 @@ export function SignupForm(props: ComponentProps<typeof Card>) {
     
     if (pending) return
     
-    // Get form values
+    // Get form values.
     const values = new FormData(event.currentTarget)
     const password = String(values.get('password'))
     const username = String(values.get('username') ?? '').trim()
