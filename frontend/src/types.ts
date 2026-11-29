@@ -8,6 +8,8 @@ export type User = {
 export type Review = {
   review_id: number
   user_id: number
+  author_display_name: string
+  author_username: string
   game_name: string
   score: number
   review: string

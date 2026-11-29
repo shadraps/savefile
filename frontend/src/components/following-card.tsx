@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import type { User } from '../types'
 import { Link } from 'react-router'
 
-export function UserInitials({ user }: { user: User }) {
+export function UserInitials({ user }: { user: Pick<User, 'display_name'> }) {
   const initials = user.display_name.trim().split(/\s+/).map((part) => part[0]).slice(0, 2).join('')
   
   return (

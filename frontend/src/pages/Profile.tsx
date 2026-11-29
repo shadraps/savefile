@@ -74,7 +74,7 @@ export default function Profile({ username }: { username: string }) {
         {reviews.length > 0 ? (
           <ul className="space-y-4">
             {reviews.map((review) => (
-              <li key={review.review_id}><ReviewCard review={review} author={user} /></li>
+              <li key={review.review_id}><ReviewCard review={review} /></li>
             ))}
           </ul>
         ) : (

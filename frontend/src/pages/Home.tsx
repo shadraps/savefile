@@ -55,8 +55,6 @@ export default function Home() {
     </div>
   )
 
-  const authors: Map<number, User> = new Map(following.map((user) => [user.user_id, user]))
-
   return (
     <div className="grid items-start gap-8 md:grid-cols-[260px_minmax(0,1fr)]">
       <aside aria-label="People you follow" className="md:sticky md:top-6">
@@ -72,7 +70,7 @@ export default function Home() {
         {reviews.length > 0 ? (
           <ul className="space-y-4">
             {reviews.map((review) => (
-              <li key={review.review_id}><ReviewCard review={review} author={authors.get(review.user_id)!} /></li>
+              <li key={review.review_id}><ReviewCard review={review} /></li>
             ))}
           </ul>
         ) : (
