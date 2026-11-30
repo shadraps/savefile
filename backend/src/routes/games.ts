@@ -25,7 +25,7 @@ router.get('/:gameId', async (req: Request, res: Response) => {
     .eq('game_name', gameResponseJSON.name)
     .order('created_at', { ascending: false })
     .order('id', {ascending: false})
-    .limit(100)
+    .limit(30)
 
     return res.json({
       game: gameResponseJSON,
