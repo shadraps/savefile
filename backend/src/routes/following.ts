@@ -76,6 +76,7 @@ router.get('/reviews', async (_req, res) => {
     .in('author_username', following.map((user) => user.username))
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
+    .limit(100)
 
   if (error) return res.status(500).json({ error: error.message })
 
